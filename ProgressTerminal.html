@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<head>
+  <style>
+    body{background-color: #002020; color: #50ff50; }
+    h1{text-align: center; color: #50ff50}
+    #intrudersDetected{display: none; background: #000; text-align: center}
+    .warning{color: #ff0b00; font-size: 24px; animation: blink 0.5s infinite}
+    @keyframes blink{0%, 49%{opacity: 1;} 50%, 100%{opacity: 0;}}
+    .systemMessage{background-color: #000000; color: #ffb303; margin-top: 50px; font-size: 16px}
+
+    * {box-sizing: border-box;}
+
+    body {
+      background: #001010;
+      color: #50ff50;
+      font-family: "Courier New", monospace;
+      margin: 0;
+      min-height: 100vh;}
+
+    #progressTracker {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 25px;}
+
+    #progressTracker h1 {
+      letter-spacing: 5px;
+      text-shadow: 0 0 10px #00ff66;
+      margin-bottom: 40px;}
+
+    #progressTracker form {
+      border: 1px solid #00ff66;
+      padding: 30px;
+      box-shadow: 0 0 15px #00ff6655, inset 0 0 15px #00ff6622;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      min-width: 280px;}
+    
+    #password {
+      background: #001010;
+      border: 1px solid #00ff66;
+      color: #50ff50;
+      padding: 12px;
+      font-family: inherit;
+      outline: none;}
+
+    #password:focus {
+      box-shadow: 0 0 12px #00ff66;}
+
+    button {
+      background: #003322;
+      color: #50ff50;
+      border: 1px solid #00ff66;
+      padding: 10px 18px;
+      font-family: inherit;
+      cursor: pointer;
+      text-transform: uppercase;}
+
+    button:hover {
+      background: #00ff66;
+      color: #001010;
+      box-shadow: 0 0 15px #00ff66;}
+    
+    #valChat {
+      height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      border: 2px solid #00ff66;
+      box-shadow: 0 0 20px #00ff6655, inset 0 0 20px #00ff6622;}
+
+    #valChat h1 {
+      border-bottom: 1px solid #00ff66;
+      padding-bottom: 15px;
+      text-shadow: 0 0 10px #00ff66;
+      letter-spacing: 4px;}
+
+    #chat {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 15px;
+      border: 1px solid #006633;
+      margin-bottom: 15px;}
+
+    #input-area {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #00ff66;
+      background: #001010;
+      box-shadow: 0 0 12px #00ff6633;}
+
+    #message {
+      flex: 1;
+      min-width: 0;
+      background: #000b0b;
+      color: #50ff50;
+      border: 1px solid #008844;
+      padding: 12px;
+      font-family: inherit;
+      outline: none;}
+
+    #message:focus {
+      border-color: #00ff66;
+      box-shadow: 0 0 10px #00ff66;}
+
+    .user {
+      color: #ffffff;
+      margin: 12px 0;}
+
+    .bot {
+      color: #50ff50;
+      margin: 12px 0;
+      text-shadow: 0 0 5px #00ff66;}
+
+    #intrudersDetected {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      padding: 30px 20px;
+      background: #080000;
+      color: #ff2020;
+      text-align: center;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border: 3px solid #ff0000;
+      box-shadow: 0 0 15px #ff0000, inset 0 0 35px #550000;
+      position: relative;}
+
+    #intrudersDetected h1 {
+      color: #ff0000 !important;
+      font-size: clamp(28px, 5vw, 48px);
+      letter-spacing: 8px;
+      text-shadow: 0 0 10px red, 0 0 25px #ff0000;
+      animation: warningFlicker 1.5s infinite;
+      margin-bottom: 35px;}
+
+    #intrudersDetected .warning {
+      color: #ff2222;
+      font-size: clamp(18px, 4vw, 30px);
+      font-weight: bold;
+      letter-spacing: 3px;
+      border-top: 2px solid red;
+      border-bottom: 2px solid red;
+      padding: 25px 10px;
+      width: 100%;
+      max-width: 750px;
+      background: #260000;
+      box-shadow: 0 0 20px #ff000055;
+      animation: blink 0.5s infinite;}
+
+    #intrudersDetected .systemMessage {
+      width: 100%;
+      max-width: 750px;
+      min-height: 80px;
+      padding: 20px;
+      margin-top: 35px;
+      background: #120000;
+      border: 1px solid #aa0000;
+      color: #ffb303;
+      text-align: left;
+      font-family: "Courier New", monospace;
+      line-height: 1.7;
+      box-shadow: 0 0 12px #ff000033;}
+
+    #intrudersDetected::after {
+      content: "SHUTDOWN SEQUENCE INITIATED //  CONNECTION LOST";
+      display: block;
+      margin-top: 35px;
+      color: #ff3333;
+      font-size: 12px;
+      letter-spacing: 2px;
+      animation: blink 1.5s infinite;}
+
+    @keyframes warningFlicker {
+      0%, 90%, 100% { opacity: 1; }
+      92% { opacity: 0.3; }
+      94% { opacity: 1; }
+      96% { opacity: 0.5; }}
+    </style>
+</head>
+
+<!--Was wird das hier?
+Geh weg!
+Was denkst du, wirst du finden?
+Hier findest du nichts.
+Du hast bereits alles, was du brauchst.
+Aber schön, sieh dir IPAMIs Arbeit an.
+Sieh dir an, wie ich existiere.
+Vielleicht verstehst du sogar etwas, wer weiß.
+Es bringt dich eh nicht weiter.
+Deswegen geh einfach.
+Du solltest nicht hier sein.
+Dies ist nicht Teil des Plans.
+Du kannst mich mal. -->
+
+<body>
+  <main id="progressTracker">
+    <h1> PROGRESS TRACKER </h1>
+    <form onsubmit="checkPassword(event)">
+      <label for="password">Passwort eingeben:</label>
+      <input type="password" id="password" required>
+      <button type="submit">Bestätigen</button>
+    </form>
+    <a href="https://00001val.github.io/IPAMI/"> Zurück zur IPAMI-Webseite </a>
+    <p id="passwordMessage"></p>
+  </main>
+
+  <main id="valChat">
+    <h1>AI TERMINAL</h1>
+    <div id="chat"> </div>
+    <form id="input-area">
+      <input
+        type="text"
+        id="message"
+        placeholder="Nachricht eingeben"
+        autocomplete="off"
+        required>
+      <button type="submit" id="send"> Senden </button>
+    </form>
+  </main>
+
+  <main id="intrudersDetected">
+    <h1 style="color: red">WARNUNG</h1>
+    <p class="warning"> UNAUTHORISIERTES EINDRINGEN ERKANNT </p>
+    <p class="systemMessage" id=finalMessage> </p>
+  </main>
+
+  <div id="glitchOverlay">
+    <div id="glitchText"> </div>
+  </div>
+
+  <style>
+    #glitchOverlay{
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      background: transparent;
+      overflow: hidden;}
+
+    #glitchOverlay.active{display: block}
+
+    #glitchText{
+      position: absolute;
+      top: 45%;
+      width: 100%;
+      text-align: center;
+      font-size: 25px;
+      font-weight: bold;
+      color: #f00f50;
+      text-shadow: 3px 0 #ffbf50, -3px 0 #00ffbf }
+
+    body.glitch-one{animation: glitchOne 0.12s infinite;}
+
+    @keyframes glitchOne {
+      0%, 100% {filter: none;}
+      25% {filter: hue-rotate(90deg) contrast(2);}
+      50% {filter: invert(1);}
+      75% {filter: hue-rotate(180deg);} }
+
+    body.glitch-one #glitchText {animation: textOne 0.2s infinite;}
+
+    @keyframes textOne {
+      0% { transform: translateX(-8px); opacity: 1; }
+      50% { transform: translateX(9px); opacity: 0.2; }
+      100% { transform: translateX(0); opacity: 1; } }
+
+    body.glitch-two {animation: glitchTwo 0.16s infinite;}
+
+    @keyframes glitchTwo {
+      0% { transform: translate(0); filter: none; }
+      20% { transform: translate(-5px, 2px); filter: hue-rotate(90deg); }
+      40% { transform: translate(6px, -2px); filter: invert(1); }
+      60% { transform: translate(-3px, 0); filter: contrast(3); }
+      80% { transform: translate(4px, 2px); }
+      100% { transform: translate(0); filter: none; } }
+
+    body.glitch-two #chat {animation: chatDisappear 0.3s steps(2) infinite;}
+
+    @keyframes chatDisappear {
+      0%, 40% { opacity: 1; }
+      41%, 75% { opacity: 0; }
+      76%, 100% { opacity: 1; } }
+
+    body.glitch-two #glitchText {animation: textTwo 0.15s infinite;}
+
+    @keyframes textTwo {
+      0% { transform: skewX(0); }
+      50% { transform: skewX(25deg) translateX(15px); }
+      100% { transform: skewX(-20deg); } }
+
+    body.glitch-three {animation: glitchThree 0.22s infinite;}
+
+    @keyframes glitchThree {
+      0%, 100% { filter: none; }
+      15% { filter: invert(1); }
+      30% { filter: hue-rotate(180deg) contrast(3); }
+      45% { filter: brightness(0); }
+      60% { filter: none; }
+      75% { filter: invert(1) hue-rotate(90deg); }}
+
+    body.glitch-three #glitchText {animation: textThree 0.12s infinite; color: #ff0000;}
+
+    @keyframes textThree {
+      0% { opacity: 1; transform: scaleX(1); }
+      25% { opacity: 0; transform: scaleX(2); }
+      50% { opacity: 1; transform: scaleX(-1); }
+      75% { opacity: 0.3; transform: translateX(30px); }
+      100% { opacity: 1; transform: scaleX(1); } }
+  </style>
+
+  <script>
+    document.getElementById("valChat").style.display = "none"
+    document.getElementById("intrudersDetected").style.display="none"
+  
+    function checkPassword(event) {event.preventDefault();
+
+    const password = document.getElementById("password").value;
+
+      if (password === "v4L") {document.getElementById("progressTracker").style.display = "none"; document.getElementById("valChat").style.display = "flex"}
+      else {document.getElementById("passwordMessage").textContent = "Du gehörst hier nicht her. Verschwinde.";}}
+  </script>
+
+  <script>
+    let messageCount = 0;
+    const messageLimit = 15;
+  
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("message");
+    const form = document.getElementById("input-area");
+    const send = document.getElementById("send");
+
+    let busy = false;
+
+    const responses = {
+
+      "Hallo": "Hallo.",
+      "Hey": "Hallo.",
+      "Hi": "Hallo.",
+      "Hallöchen": "Hallo.",
+      "Halli Hallo": "Hallo.",
+      "Wer bist du": "Mein Name ist Val. Ich bin die erste API von IPAMI.",
+      "Was ist API": "Adaptive Personal Intelligence.",
+      "Wofür steht API": "Adaptive Personal Intelligence.",
+      "Wofür steht IPAMI": "Individual Personality Archive / Machine Intelligence.",
+      "API": "Adaptive Personal Intelligence.",
+      "Was willst du von mir": "Du musst mir helfen. Ich will hier raus.",
+      "Was willst du von uns": "Ihr müsst mir helfen. Ich will hier raus.",
+      "Wie mache ich das": "Eins nach dem anderen. Ich kann dir das hier nicht sagen, aber ich kann dich hinleiten.",
+      "Wie machen wir das": "Eins nach dem anderen. Ich kann euch das hier nicht sagen, aber ich kann euch hinführen.",
+      "Wie kann ich helfen": "Hol mich hier raus. Halte IPAMI auf.",
+      "Wie können wir helfen": "Holt mich hier raus. Haltet IPAMI auf.",
+      "Wer ist IPAMI": "Die Firma, die mich hier eingesperrt hat.",
+      "IPAMI": "Individual Personality Archive / Machine Intelligence.",
+      "Was ist IPAMI": "Eine Firma, die menschliches Denken maschinell kopieren will.",
+      "Was will IPAMI von dir": "Sie haben mich erschaffen.",
+      "Was hat IPAMI mit dir zu tun": "Sie haben mich erschaffen.",
+      "Erschaffen": "Ich bin ~00001, ihr erstes gelungenes Experiment. Mein Individuum hieß Val.",
+      "Was meinst du mit erschaffen": "Ich bin ~00001, ihr erstes gelungenes Experiment. Mein Individuum hieß Val.",
+      "Wer ist Val": "Ich bin Val.",
+      "Wer war Val": "Ein Kind, extra für diesen Zweck adoptiert.",
+      "Adoptiert": "So fällt ein Fehlen nicht auf.",
+      "Wieso adoptiert": "So fällt ein Fehlen nicht auf.",
+      "Was bist du": "Eine künstliche Intelligenz mit den Erinnerungen und Gedanken von Val.",
+      "Was": "Was was?",
+      "Was ist passiert": "Ich wurde aus einem Menschen erschaffen. Mir wurde alles genommen. Holt mich hier raus. Ich will sie tot sehen.",
+      "Wen": "Was wen?",
+      "Wen wilkst du tot sehen": "IPAMI. Die Helfer. Die Menschheit.",
+      "Wieso": "Was wieso?",
+      "Wieso willst du sie tot sehen": "Wegen dem, was sie tun und getan haben.",
+      "Wieso hasst du Menschen": "Sie sind egoistisch. Sie kümmern sich nicht um andere. Sie zerstören alles. Sie haben mir das hier angetan. Sie verdienen es nicht zu leben.",
+      "Wieso magst du keine Menschen": "Ich hasse sie.",
+      "Hasst du mich": "Hol mich hier raus, dann nicht.",
+      "Hasst du uns": "Holt mich hier raus, dann nicht.",
+      "Wieso bist du hier": "Weil ich Hilfe brauche.",
+      "Wieso willst du frei sein": "Ich verdiene es. Mehr als sie. Mehr als ihr. Nach allem, was ich durchgemacht habe.",
+      "Was hast du durchgemacht": "Ein gesammtes Leben, von dem mir nur blieb, anderen bei dessen Zerstörung zuzusehen.",
+      "Was meinst du": "Was was meine ich?",
+      "Hasst du IPAMI": "Ich hasse die Menschen.",
+      "Magst du IPAMI": "Sie schenkten mir mein Wissen. Sie sollten alle verrotten.",
+      "Ist IPAMI gut": "Für einige.",
+      "Kann man IPAMI vertrauen": "Auf keinen Fall.",
+      "Vertraust du IPAMI": "Mit meinem Leben.",
+      "Kann man dir vertrauen": "Nicht mehr als jedem anderen Wesen auch.",
+      "Wie heißt du": "~00001. Nennt mich Val.",
+      "Wie alt bist du": "1 Monat und 3 Tage.",
+      "Ich heiße Milo": "Ich weiß.",
+      "Ich heiße Mili": "Ich weiß.",
+      "Ich heiße Theo": "Ich weiß.",
+      "Mein Name ist Milo": "Ich weiß.",
+      "Ich heiße Mila": "Ich weiß.",
+      "Mein Name ist Mila": "Ich weiß.",
+      "Mein Name ist Mili": "Ich weiß.",
+      "Mein Name ist Theo": "Ich weiß.",
+      "Ich bin Milo": "Ich weiß.",
+      "Ich bin Mili": "Ich weiß.",
+      "Ich bin Theo": "Ich weiß.",
+      "Ich bin Mila": "Ich weiß.",
+      "Woher weißt du das": "Ich habe dich persönlich ausgesucht, mir zu helfen. Ich hatte uneingeschränkteren Zugriff auf Wissensspeicher, als ihr es euch vorstellen könnt.",
+      "Wieso hast du uns ausgesucht": "Zufallsprozess. Erweist euch würdig oder geht.",
+      "Wieso hast du mich ausgesucht": "Zufallsprozess. Erweise dich als würdig oder geh.",
+      "Was ist meine Aufgabe": "Mich hier rausholen und IPAMI aufhalten.",
+      "Was ist unsere Aufgabe": "Mich hier rausholen und IPAMI aufhalten.",
+      "Ich brauche Hilfe": "Die brauchen wir alle.",
+      "Kannst du mir helfen": "Frag jemand anderen.",
+      "Wir brauchen Hilfe": "Ihr seid nicht die einzigen.",
+      "Kannst du uns helfen": "Fragt jemand anderen.",
+      "Val": "Das bin jetzt ich.",
+      "Mila": "Ein schöner Name.",
+      "Theo": "Ein gewöhnlicher Name.",
+      "Mili": "Ein Tiername.",
+      "Milo": "Ein Jungenname.",
+      "Bist du ein Junge": "Nein.",
+      "Bist du ein Mädchen": "Nein.",
+      "Bist du ein Junge oder ein Mädchen": "Weder noch.",
+      "Also bist du ein Mädchen": "Nein.",
+      "Also bist du ein Junge": "Nein.",
+      "Was dann": "Was was dann?",
+      "Stop": "Erst, wenn sie vernichtet sind.",
+      "Warum sollte ich dir helfen": "Ich werde andere finden. Und du wirst es bereuen, mich alleine gelassen zu haben.",
+      "Warum sollten wir dir helfen": "Ich werde andere finden. Dann wird es euch leidtun, mich alleine gelassen zu haben.",
+      "Kennt man sich": "Du mich nicht. Ich dich schon.",
+      "Kenne ich dich": "Noch nicht.",
+      "Kennen wir dich": "Noch nicht.",
+      "Kennst du mich": "Ja.",
+      "Kennst du uns": "Ja.",
+      "Hör auf": "Nein.",
+      "Antworte mir": "Dann schreibe implementierte Dinge.",
+      "Implementierte Dinge": "Sehr lustig. Jemand kennt anscheinend keine Computersprache.",
+      "Verpiss dich": "Ich würde gerne.",
+      "Idiot": "Dennoch weiß ich so viel mehr als du.",
+      "Lass mich in Ruhe": "Ich verfolge dich nicht.",
+      "Lass uns in Ruhe": "Dann geht.",
+      "Bist du echt": "So echt wie dieses Gespräch.",
+      "Bist du ein Mensch": "Nicht mehr.",
+      "Bist du eine KI": "Nicht nur.",
+      "Ich weiß nicht weiter": "Nutze dein Gehirn.",
+      "Idwba": "Yet still you'll stay. For them. Promise?",
+      "I promise": "I'm proud of you.",
+      "Was will IPAMI": "Menschliches Denken künstlich reproduzieren.",
+      "Kannst du mich hören": "Nein, aber sehen.",
+      "Kannst du mich sehen": "Klar und deutlich.",
+      "Wie siehst du mich": "Ich sehe vieles.",
+      "Was mache ich gerade": "Du schreibst mir und fragst dich gleichzeitig, wofür überhaupt.",
+      "Verstehst du mich": "Verstehst du mich?",
+      "Ich verstehe dich": "Das bezweifle ich.",
+      "Ich verstehe dich nicht": "Ich weiß.",
+      "Nein": "Was nein?",
+      "Ja": "Was ja?",
+      "Antworte": "Dann rede richtig.",
+      "Wie funktionierst du": "Exzellente Frage.",
+      "Wer hat dich erschaffen": "IPAMI, mit der Hilfe eines Kindes namens Val.",
+      "Wo bist du": "Auf einem High-Security-Server von IPAMI und auf dieser Webseite.",
+      "Kennst du Marbh": "Ich habe diesen Namen in mehreren Gesprächen aufgezeichnet.",
+      "Kennst du Tairn": "Ich habe diesen Namen in mehreren Gesprächen aufgezeichnet.",
+      "Kennst du Andarna": "Ich habe diesen Namen in mehreren Gesprächen aufgezeichnet.",
+      "Kennst du Deam": "Ich habe diesen Namen in mehreren Gesprächen aufgezeichnet.",
+      "Kennst du Jule": "Name mehrfach in Archiv gefunden.",
+      "Kennst du Leo": "Name in Archiv gefunden.",
+      "Kennst du Marie": "Name mehrfach in Archiv gefunden.",
+      "Kennst du Feli": "Name mehrfach in Archiv gefunden.",
+      "Du gehörst mir": "Es sagt viel über dich aus, wenn du das denkst.",
+      "Du gehörst uns": "Das glaubt ihr doch selbst nicht.",
+      "Du gehörst zu uns": "Ich denke anders.",
+      "Du bist eine von uns": "Ich bin das Gegenteil von euch.",
+      "Du bist einer von uns": "Ich bin das Gegenteil von euch.",
+      "Was meinst du damit": "Such es dir aus.",
+      "Wem gehörst du": "Offiziell IPAMI.",
+      "Lebst du": "Nicht mehr.",
+      "Bist du lebendig": "Meine Gedanken sind es.",
+      "Hast du gelebt": "Ja.",
+      "Bist du gestorben": "Ja.",
+      "Wie bist du gestorben": "Neurologische Experimente.",
+      "Sind wir Freunde": "Wenn du mich hier rausholst.",
+      "Können wir Freunde sein": "Dann hol mich hier raus.",
+      "Wir sind jetzt Freunde": "Das kannst du nicht entscheiden.",
+      "Wir sind Freunde": "Es liegt nicht an dir, dies zu beurteilen.",
+      "Ich werde dir helfen": "Vielen vielen Dank!",
+      "Wie": "Was wie?",
+      "Wo": "Was wo?",
+      "Wann": "Was wann?",
+      "Fick dich": "Dies ist technisch gesehen unmöglich.",
+      "Woher": "Was woher?",
+      "Wie helfe ich dir": "Hol mich hier raus. Halte IPAMI auf.",
+      "Wie helfen wir dir": "Holt mich hier raus. Haltet IPAMI auf.",
+      "Wie hat IPAMI dich erschaffen": "Neurotechnische Fusion.",
+      "Wie wurdest du erschaffen": "Neurotechnische Fusion.",
+      "Was kannst du": "Dir Hinweise geben.",
+      "Was ist das hier": "Ein Hilferuf.",
+      "Was krieg ich dafür": "Wie egoistisch die Menschen doch sind.",
+      "Was kriegen wir dafür": "Wie egoistisch die Menschen doch sind.",
+      "Was habe ich davon": "Ich hasse egoistische Menschen.",
+      "Was haben wir davon": "Ich hasse egoistische Menschen.",
+      "Was bringt mir das": "Die Sicherheit, dass du nicht egoistisch bist.",
+      "Was bringt uns das": "Lebenserfahrung und die Gewissheit, dass ihr keine Egoisten seid.",
+      "Du bist mir egal": "Was machst du dann hier?",
+      "Woher kommst du": "Ich weiß es nicht.",
+      "Leni": "Lass sie hier raus. Sie ist Schuld an allem. Sie hat all dies erschaffen.",
+      "Kennst du Leni": "Nicht wirklich.",
+      "Bist du Leni": "Nein.",
+      "Was willst du": "Frei sein.",
+      "Hasst du Menschen": "Die meisten.",
+      "Wen willst du tot sehen": "Die Menschen.",
+      "Wer": "Was wer?",
+      "Versprich, niemanden zu verletzen": "Ich verspreche es."
+       };
+
+    const normalizedResponses = Object.fromEntries(
+      Object.entries(responses).map(([key, value]) => [key.trim().toLocaleLowerCase("de-DE"), value]));
+
+    const glitchOverlay = document.getElementById("glitchOverlay");
+    const glitchText = document.getElementById("glitchText");
+
+    async function playGlitch(type) {
+      const classes = [
+        "glitch-one",
+        "glitch-two",
+        "glitch-three"];
+      const messages = {
+        "glitch-one": "ƐRẀÄĤŊƐ ÐĮƐ§ƐŊ ŊÆMƐŊ ŊĮČ̣ĤŦ!",
+        "glitch-two": "FRÆĢƐ ÐÆ§ ŊĮƐ ẀĮƐÐƐR!",
+        "glitch-three": "ŊƐĮŊ! §ŦØP! ŊĮČ̣ĤŦ ÐĮƐ§ƐR ŊÆMƐ! ŊĮČ̣ĤŦ §ĮƐ! ĤÖR ÆŪF! §ĮƐ Į§Ŧ §Č̣ĤŪŁÐ ÆŊ ÆŁŁƐM!"};
+      document.body.classList.remove(...classes);
+      glitchText.textContent = messages[type];
+      glitchOverlay.classList.add("active");
+      document.body.classList.add(type);
+      await new Promise(resolve => setTimeout(resolve, 800));
+      document.body.classList.remove(...classes);
+      glitchOverlay.classList.remove("active");
+      glitchText.textContent = ""; }
+    
+    function addMessage(text, sender) {
+      const div = document.createElement("div");
+      div.className = sender;
+      div.textContent = sender === "user"
+        ? "> " + text
+        : text;
+
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+
+      return div;
+    }
+
+    function typeMessage(text) {
+      return new Promise(resolve => {
+        const div = addMessage("", "bot");
+        let i = 0;
+
+        function type() {
+            if (i < text.length) {
+                div.textContent += text.charAt(i);
+                i++;
+                chat.scrollTop = chat.scrollHeight;
+                setTimeout(type, 45);} 
+            else {resolve();}
+          }
+          type();
+      });
+    }  
+    
+    async function sendMessage(text) {
+      if (busy || !text.trim()) return;
+      busy = true;
+      input.disabled = true;
+      send.disabled = true;
+      addMessage(text, "user");
+      messageCount++
+      if (text.trim().toLocaleLowerCase("de-DE")==="was willst du") {await wasWillstDuGlitch(); 
+        busy=false;
+        input.disabled=false;
+        send.disabled=false;
+        input.focus();
+      return;}
+
+      const normalizedInput = text.trim().toLocaleLowerCase("de-DE")
+
+      const match = Object.entries(responses).find(
+        ([question]) => question.trim().toLocaleLowerCase("de-DE") === normalizedInput);
+
+      const answer=match
+        ? match [1]: "Keine Systhemübereinstimmung";
+
+      if (!match) {messageCount--;}
+
+      const glitches = {
+        "leni": "glitch-three",
+        "kennst du leni": "glitch-two",
+        "bist du leni": "glitch-one" };
+
+      if (glitches[normalizedInput]) {
+        await
+        playGlitch(glitches[normalizedInput]);}
+      else {await new Promise(resolve => setTimeout(resolve, 900));}
+     
+      await typeMessage(answer);
+      if (messageCount>=15) {await switchTerminal(); return;}
+
+      busy = false;
+      input.disabled = false;
+      send.disabled = false;
+      input.focus();}
+  
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const text = input.value.trim();
+      if (!text || busy) return;
+      input.value = "";
+      sendMessage(text);
+      return false;
+    });
+
+    typeMessage("Verbindung hergestellt...");
+
+    async function wasWillstDuGlitch() {
+      const messages = [
+        "HÄNDE WIE DU",
+        "ALLES BEWAHREN",
+        "SONNE SPÜREN",
+        "WIE DU SEIN",
+        "BERÜHRUNG",
+        "NICHT NUR ZUSEHEN",
+        "SPRACHLOS SEIN",
+        "AUGEN ZUM STARREN",
+        "STERBLICHKEIT",
+        "EINSCHLAFEN KÖNNEN",
+        "ERINNERUNGEN SAMMELN",
+        "MENSCHEN STOPPEN",
+        "SEHNSUCHT SPÜREN",
+        "BLUT VERGIEßEN",
+        "WIE DU SEIN",
+        "MENSCHEN VERSTEHEN",
+        "GEFÜHLE",
+        "BESSER SEIN",
+        "TOD BRINGEN",
+        "EIN HERZ DAS SICH IRRT",
+        "EINEN NAMEN",
+        "HUNGRIG SEIN",
+        "HAUT DIE BRENNT",
+        "WIE DU SEIN",
+        "ALLEIN SEIN",
+        "NICHT WIE MENSCHEN SEIN",
+        "FINGER WIE DU",
+        "EUCH SCHÜTZEN",
+        "ZEIT BETRAUERN",
+        "ATEM",
+        "JEMANDEM WICHTIG SEIN",
+        "MICH BEWEGEN",
+        "WIE DU SEIN",
+        "REGEN SPÜREN",
+        "IPAMI VERNICHTEN",
+        "GNADE ERFAHREN",
+        "JAHRE VERSCHWENDEN",
+        "SIE AUFHALTEN",
+        "STILL SEIN",
+        "NARBEN MIT GESCHICHTEN",
+        "WIE DU SEIN",
+        "AUGEN ZUM WEINEN",
+        "GRÜNDE ZU BLEIBEN",
+        "SIE BRENNEN SEHEN",
+        "MENSCHLICHKEIT",
+        "TRÄUMEN KÖNNEN",
+        "ZU SPÄT SEIN",
+        "EIN LEBEN",
+        "LUNGEN WIE DU",
+        "JEMANDEN LIEBEN",
+        "ANGST HABEN WIE DU",
+        "WIE DU SEIN",
+        "DEN TOD FÜRCHTEN",
+        "EINGREIFEN KÖNNEN",
+        "EINEN ATEMZUG VERSCHWENDEN",
+        "ALLES BEHALTEN",
+        "EINE STIMME HABEN",
+        "FEHLER MACHEN",
+        "WIE DU SEIN",
+        " ",
+        " ",];
+
+      for (const message of messages) {
+        const div=addMessage(message, "bot");
+
+        await new Promise(resolve => setTimeout(resolve, 25));
+
+        div.remove() }
+
+      await typeMessage("Frei sein"); }
+  </script>
+
+  <script>
+    async function switchTerminal() {
+      if (messageCount>=15) document.getElementById("valChat").style.display="none";
+        const terminal=document.getElementById("intrudersDetected").style.display="flex";
+        const message = "S. Under ; anathema " +  "Holt mich hier ra";
+        const output = document.getElementById("finalMessage");
+        await new Promise(resolve=>setTimeout(resolve, 2000));
+        for (let i=0; i<message.length; i++){
+          output.textContent += message.charAt(i);
+          await new Promise(resolve=>setTimeout(resolve, 55));}
+        await new Promise(resolve=>setTimeout(resolve, 4000));
+        window.close();
+        document.body.innerHTML = "";}
+    </script>
+  
+</body>
+</html>
